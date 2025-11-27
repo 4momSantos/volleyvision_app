@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  gpu-api:
+    build:
+      context: ..
+      dockerfile: gpu_api_service/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../Stage I - Volleyball:/app/Stage I - Volleyball
+      - ../Stage II - Players & Actions:/app/Stage II - Players & Actions
+      - ../Stage III - Court Detection:/app/Stage III - Court Detection
+      - ./temp:/app/temp
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
